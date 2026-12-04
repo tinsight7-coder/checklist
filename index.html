@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>체크리스트</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, practical, a tool you open mid-day
+   IDEA: a ruled notepad on a clipboard
+   PICTURE: the list itself, big ticks and a progress ring
+   COLOUR and TYPE: paper white, ink blue, pencil yellow; Noto Sans KR
+   LAYOUT: one column, title + ring, add field, list, footer actions */
+:root{color-scheme:light dark;
+--bg:light-dark(#f3f1ea,#10182b);--paper:light-dark(#ffffff,#18233b);--ink:light-dark(#14203d,#e9edf7);
+--soft:light-dark(#66708a,#97a2bd);--rule:light-dark(#e4e2da,#26324d);--blue:light-dark(#1f45b8,#7fa2ff);
+--yel:#ffcf3f;--red:light-dark(#c0392b,#ff8a7a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:720px;margin:0 auto;padding:clamp(20px,4vw,48px) max(4vw,14px) 60px}
+.pad{background:var(--paper);border-radius:18px;box-shadow:0 1px 0 var(--rule),0 18px 40px -24px rgba(10,20,50,.35);overflow:hidden}
+.clip{height:14px;background:var(--blue)}
+header{display:flex;gap:20px;align-items:center;padding:26px clamp(18px,4vw,34px) 18px}
+header .t{flex:1}
+h1{margin:0;font-size:clamp(30px,6vw,42px);line-height:1.05;font-weight:900;text-wrap:balance;outline:none;border-radius:6px}
+h1:focus{box-shadow:0 0 0 3px var(--yel)}
+.sub{margin:6px 0 0;color:var(--soft);font-size:15px}
+.ring{width:86px;height:86px;flex:none;position:relative}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:19px;font-weight:700}
+.add{display:flex;gap:8px;padding:0 clamp(18px,4vw,34px) 16px}
+input[type=text]{flex:1;font:inherit;font-size:16px;color:var(--ink);background:transparent;border:2px solid var(--rule);border-radius:12px;padding:10px 14px;min-height:46px}
+input[type=text]:focus{outline:none;border-color:var(--blue)}
+button{font:inherit;font-size:15px;cursor:pointer;border-radius:12px;min-height:44px;padding:0 16px;border:0}
+button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.primary{background:var(--blue);color:#fff;font-weight:700}
+:root[data-theme=dark] .primary{color:#0d1530}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .primary{color:#0d1530}}
+.tabs{display:flex;gap:4px;padding:0 clamp(18px,4vw,34px) 10px;flex-wrap:wrap}
+.tabs button{background:transparent;color:var(--soft);min-height:38px;padding:0 12px;border-radius:999px}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--paper);font-weight:700}
+ul{list-style:none;margin:0;padding:0;border-top:1px solid var(--rule)}
+li{display:flex;align-items:center;gap:12px;padding:6px clamp(10px,3vw,26px);border-bottom:1px solid var(--rule);min-height:58px}
+.chk{width:44px;height:44px;flex:none;background:transparent;padding:0;display:grid;place-items:center}
+.box{width:26px;height:26px;border:2.5px solid var(--soft);border-radius:8px;display:grid;place-items:center;transition:background .18s,border-color .18s}
+.box svg{width:16px;height:16px;stroke:#14203d;stroke-width:3.5;fill:none;stroke-dasharray:24;stroke-dashoffset:24;transition:stroke-dashoffset .22s ease}
+li.done .box{background:var(--yel);border-color:var(--yel)}
+li.done .box svg{stroke-dashoffset:0}
+.txt{flex:1;padding:8px 4px;border-radius:6px;overflow-wrap:anywhere;outline:none;cursor:text}
+.txt:focus{box-shadow:0 0 0 2px var(--blue)}
+li.done .txt{color:var(--soft);text-decoration:line-through;text-decoration-color:var(--soft)}
+.del{background:transparent;color:var(--soft);width:44px;padding:0;font-size:22px;opacity:.55}
+.del:hover,.del:focus-visible{opacity:1;color:var(--red)}
+.empty{padding:40px 20px;text-align:center;color:var(--soft)}
+footer{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:14px clamp(18px,4vw,34px) 20px;color:var(--soft);font-size:14px}
+footer .acts{display:flex;gap:6px;flex-wrap:wrap}
+footer button{background:transparent;color:var(--soft);border:1.5px solid var(--rule);min-height:40px;font-size:14px}
+footer button:hover{color:var(--ink);border-color:var(--soft)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,140%);background:var(--ink);color:var(--paper);padding:10px 10px 10px 18px;border-radius:14px;display:flex;gap:12px;align-items:center;transition:transform .25s;font-size:15px;max-width:calc(100vw - 28px)}
+.toast.on{transform:translate(-50%,0)}
+.toast button{background:var(--yel);color:#14203d;font-weight:700;min-height:38px}
+.note{margin:14px 4px 0;font-size:13px;color:var(--soft)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:600px){header{gap:14px}.ring{width:68px;height:68px}.ring b{font-size:16px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="pad">
+    <div class="clip"></div>
+    <header>
+      <div class="t">
+        <h1 id="title" contenteditable="plaintext-only" spellcheck="false">체크리스트</h1>
+        <p class="sub" id="sub">항목을 누르면 고칠 수 있어요</p>
+      </div>
+      <div class="ring" aria-hidden="true">
+        <svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="none" stroke="var(--rule)" stroke-width="5"/><circle id="arc" cx="20" cy="20" r="16" fill="none" stroke="var(--yel)" stroke-width="5" stroke-linecap="round" stroke-dasharray="100.5" stroke-dashoffset="100.5" style="transition:stroke-dashoffset .4s"/></svg>
+        <b id="pct">0%</b>
+      </div>
+    </header>
+    <form class="add" id="addForm">
+      <input type="text" id="newItem" placeholder="새 항목 추가…" aria-label="새 항목" autocomplete="off">
+      <button class="primary" type="submit">추가</button>
+    </form>
+    <div class="tabs" role="group" aria-label="보기">
+      <button type="button" data-f="all" aria-pressed="true">전체</button>
+      <button type="button" data-f="open" aria-pressed="false">남은 것</button>
+      <button type="button" data-f="done" aria-pressed="false">완료</button>
+    </div>
+    <ul id="list"></ul>
+    <footer>
+      <span id="count"></span>
+      <div class="acts">
+        <button type="button" id="copyBtn">텍스트로 복사</button>
+        <button type="button" id="uncheckBtn">모두 해제</button>
+        <button type="button" id="clearBtn">완료 항목 삭제</button>
+      </div>
+    </footer>
+  </div>
+  <p class="note" id="saveNote">예시 항목이 들어 있어요. 자유롭게 지우고 바꾸세요.</p>
+</div>
+<div class="toast" id="toast" role="status"><span id="toastMsg"></span><button type="button" id="undoBtn">되돌리기</button></div>
+
+<script type="application/json" id="state">{"title":"체크리스트","items":[{"id":"a1","t":"오늘 할 일 정리하기","d":true},{"id":"a2","t":"메일 답장 보내기","d":false},{"id":"a3","t":"장보기: 우유, 계란, 사과","d":false},{"id":"a4","t":"운동 30분","d":false},{"id":"a5","t":"내일 일정 확인","d":false}]}</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+{
+const SUPABASE_URL = 'https://khywllwxvulwltsvmeac.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_dKhneyggJyJZL3r-m8GpSw_C_mlCzIe';
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const SRC = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+const $ = id => document.getElementById(id);
+let S;
+try { S = JSON.parse($('state').textContent); } catch (e) { S = {title:'체크리스트', items:[]}; }
+let filter = 'all', art = null, timer = null, cloudTimer = null, userId = null, undo = null, toastT = null;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+
+function render(){
+  if (document.activeElement !== $('title')) $('title').textContent = S.title || '체크리스트';
+  document.title = S.title || '체크리스트';
+  const total = S.items.length, done = S.items.filter(i => i.d).length;
+  const p = total ? Math.round(done / total * 100) : 0;
+  $('pct').textContent = p + '%';
+  $('arc').setAttribute('stroke-dashoffset', (100.5 * (1 - p / 100)).toFixed(1));
+  $('count').textContent = total ? `${total}개 중 ${done}개 완료` : '';
+  const shown = S.items.filter(i => filter === 'all' || (filter === 'done' ? i.d : !i.d));
+  $('list').innerHTML = shown.length ? shown.map(i => `
+    <li class="${i.d ? 'done' : ''}" data-id="${esc(i.id)}">
+      <button type="button" class="chk" role="checkbox" aria-checked="${i.d}" aria-label="완료 표시"><span class="box"><svg viewBox="0 0 16 16"><path d="M3 8.5l3.2 3L13 4.5"/></svg></span></button>
+      <span class="txt" contenteditable="plaintext-only" spellcheck="false">${esc(i.t)}</span>
+      <button type="button" class="del" aria-label="삭제">×</button>
+    </li>`).join('') : `<li class="empty">${total ? '이 보기에는 항목이 없어요' : '아직 항목이 없어요. 위에서 추가해 보세요.'}</li>`;
+}
+
+function save(){
+  try { localStorage.setItem('checklist-state', JSON.stringify(S)); } catch (e) {}
+  if (userId) {
+    clearTimeout(cloudTimer);
+    cloudTimer = setTimeout(async () => {
+      const { error } = await db.from('checklist_state').upsert({
+        user_id: userId, title: S.title || '체크리스트', items: S.items, updated_at: new Date().toISOString()
+      });
+      $('saveNote').textContent = error ? '클라우드 저장에 실패했어요. 인터넷 연결을 확인해 주세요.' : 'Supabase에 안전하게 저장됐어요.';
+    }, 500);
+  }
+  if (!art) return;
+  clearTimeout(timer);
+  timer = setTimeout(async () => {
+    const json = JSON.stringify(S).replace(/</g, '\\u003c');
+    const html = SRC.replace(/(<script type="application\/json" id="state">)[\s\S]*?(<\/script>)/, (m, a, b) => a + json + b);
+    try { await art.publish(html); }
+    catch (e) { const c = e && (e.code || e.message || ''); if (/not_granted|not_writer/.test(c)) $('saveNote').textContent = '읽기 전용 보기예요. 변경 내용은 저장되지 않아요.'; }
+  }, 1200);
+}
+const commit = () => { render(); save(); };
+
+function toast(msg, u){
+  undo = u; $('toastMsg').textContent = msg; $('undoBtn').hidden = !u;
+  $('toast').classList.add('on'); clearTimeout(toastT);
+  toastT = setTimeout(() => $('toast').classList.remove('on'), 5000);
+}
+
+$('addForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const v = $('newItem').value.trim(); if (!v) return;
+  S.items.push({id: uid(), t: v, d: false}); $('newItem').value = '';
+  if (filter === 'done') setFilter('all');
+  commit();
+});
+
+$('list').addEventListener('click', e => {
+  const li = e.target.closest('li[data-id]'); if (!li) return;
+  const idx = S.items.findIndex(i => i.id === li.dataset.id); if (idx < 0) return;
+  if (e.target.closest('.chk')) { S.items[idx].d = !S.items[idx].d; commit(); }
+  else if (e.target.closest('.del')) {
+    const [gone] = S.items.splice(idx, 1); commit();
+    toast(`"${gone.t.length > 18 ? gone.t.slice(0, 18) + '…' : gone.t}" 삭제됨`, () => { S.items.splice(idx, 0, gone); commit(); });
+  }
+});
+$('list').addEventListener('keydown', e => {
+  if (e.target.classList.contains('txt') && e.key === 'Enter') { e.preventDefault(); e.target.blur(); }
+});
+$('list').addEventListener('focusout', e => {
+  if (!e.target.classList.contains('txt')) return;
+  const li = e.target.closest('li'), it = S.items.find(i => i.id === li.dataset.id); if (!it) return;
+  const v = e.target.textContent.trim();
+  if (!v) { e.target.textContent = it.t; return; }
+  if (v !== it.t) { it.t = v; save(); }
+});
+
+$('title').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } });
+$('title').addEventListener('blur', () => {
+  const v = $('title').textContent.trim() || '체크리스트';
+  if (v !== S.title) { S.title = v; commit(); } else $('title').textContent = v;
+});
+
+function setFilter(f){
+  filter = f;
+  document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.f === f));
+  render();
+}
+document.querySelector('.tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setFilter(b.dataset.f); });
+
+$('uncheckBtn').addEventListener('click', () => {
+  const prev = S.items.map(i => i.d); if (!prev.some(Boolean)) return;
+  S.items.forEach(i => i.d = false); commit();
+  toast('모든 체크를 해제했어요', () => { S.items.forEach((i, k) => i.d = prev[k]); commit(); });
+});
+$('clearBtn').addEventListener('click', () => {
+  const prev = S.items.slice(); const n = prev.filter(i => i.d).length; if (!n) return;
+  S.items = S.items.filter(i => !i.d); commit();
+  toast(`완료 항목 ${n}개 삭제됨`, () => { S.items = prev; commit(); });
+});
+$('copyBtn').addEventListener('click', async () => {
+  const text = (S.title ? S.title + '\n' : '') + S.items.map(i => (i.d ? '[x] ' : '[ ] ') + i.t).join('\n');
+  try { await navigator.clipboard.writeText(text); toast('클립보드에 복사했어요'); } catch (e) { toast('복사할 수 없었어요'); }
+});
+$('undoBtn').addEventListener('click', () => { if (undo) { const u = undo; undo = null; u(); } $('toast').classList.remove('on'); });
+
+render();
+loadLocal();
+initCloud();
+if (window.claude && claude.use) claude.use('artifact').then(a => { art = a; }).catch(() => {});
+
+function loadLocal(){
+  try { const l = JSON.parse(localStorage.getItem('checklist-state')); if (l && Array.isArray(l.items)) { S = l; render(); } } catch (e) {}
+}
+
+async function initCloud(){
+  $('saveNote').textContent = 'Supabase와 연결하는 중…';
+  let { data: { session } } = await db.auth.getSession();
+  if (!session) {
+    const result = await db.auth.signInAnonymously();
+    session = result.data.session;
+    if (result.error) { $('saveNote').textContent = '클라우드 연결에 실패했어요. 이 기기에는 계속 저장됩니다.'; return; }
+  }
+  userId = session.user.id;
+  const { data, error } = await db.from('checklist_state').select('title,items').eq('user_id', userId).maybeSingle();
+  if (error) { $('saveNote').textContent = '클라우드 데이터를 불러오지 못했어요.'; return; }
+  if (data) {
+    S = { title: data.title || '체크리스트', items: Array.isArray(data.items) ? data.items : [] };
+    try { localStorage.setItem('checklist-state', JSON.stringify(S)); } catch (e) {}
+    render();
+    $('saveNote').textContent = 'Supabase에서 불러왔어요. 변경 내용은 자동 저장됩니다.';
+  } else {
+    const { error: insertError } = await db.from('checklist_state').insert({ user_id: userId, title: S.title || '체크리스트', items: S.items });
+    $('saveNote').textContent = insertError ? '클라우드 저장을 시작하지 못했어요.' : 'Supabase에 연결됐어요. 변경 내용은 자동 저장됩니다.';
+  }
+}
+}
+</script>
+</body>
+</html>
